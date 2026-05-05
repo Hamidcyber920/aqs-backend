@@ -1,0 +1,8 @@
+{
+  "name": "aqs-backend",
+  "version": "1.0.0",
+  "description": "Stripe PaymentIntent backend for AQS kiosk",
+  "dependencies": {
+    "stripe": "^14.0.0"
+  }
+}
