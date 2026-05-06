@@ -412,7 +412,9 @@ let selectedAmount=null, selectedCat='General', stripe=null, paymentRequest=null
 let cardElement=null, countdownTimer=null, currentPeriod='today', pinBuffer='';
 let paymentMethod='Apple Pay';
 
-const CFG={pk:localStorage.getItem('aqs_pk')||'',backend:localStorage.getItem('aqs_backend')||'',pin:localStorage.getItem('aqs_pin')||'1234'};
+/* Defaults baked in — localStorage overrides for per-device testing */
+const DEFAULTS={pk:'pk_live_51McXExD5w5XCpAAcK9DFDv813a12uyv83a5287zzYvEdJC9F1oKqFAFQxbopLmzfaoaBG2Df5OvaYnuBV3Frx5DN00gZeM5iLQ',backend:'https://aqs-backend-one.vercel.app/api/pay',pin:'1887'};
+const CFG={pk:localStorage.getItem('aqs_pk')||DEFAULTS.pk,backend:localStorage.getItem('aqs_backend')||DEFAULTS.backend,pin:localStorage.getItem('aqs_pin')||DEFAULTS.pin};
 function isConfigured(){return!!(CFG.pk&&CFG.backend);}
 if(isConfigured())document.getElementById('setup-notice').style.display='none';
 
