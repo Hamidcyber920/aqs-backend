@@ -205,14 +205,15 @@ body::after{content:'';position:fixed;inset:0;background-image:url("data:image/s
 </style>
 </head>
 <body>
-<button class="config-btn" onclick="openConfig()">⚙</button>
+<!-- Settings access: long-press the AQS logo for 3 seconds, then enter PIN -->
+<button class="config-btn" id="config-btn" onclick="openConfig()" style="display:none">⚙</button>
 <div class="analytics-tap" id="analytics-tap"></div>
 
 <!-- SCREEN 1: DONATE -->
 <div id="screen-donate" class="screen active">
   <div class="card">
     <div class="header">
-      <div class="logo-ring">
+      <div class="logo-ring" id="logo-ring" title="">
         <svg viewBox="0 0 64 64"><path d="M32 8C18 8 8 18 8 32c0 14 10 24 24 24 4 0 7.5-1 10.5-2.8C34 50 28 41.5 28 32s6-18 14.5-21.2C39.5 9 36 8 32 8Z"/><polygon points="46,10 47.5,14.5 52,14.5 48.2,17.2 49.7,21.7 46,19 42.3,21.7 43.8,17.2 40,14.5 44.5,14.5"/></svg>
       </div>
       <div class="org-name">Abdullah Quilliam Society</div>
@@ -626,13 +627,27 @@ function updateShareLink(d){const p=btoa(unescape(encodeURIComponent(JSON.string
 function copyLink(){const link=document.getElementById('share-url').dataset.link;navigator.clipboard.writeText(link).then(()=>{const b=document.querySelector('.copy-btn');b.textContent='✓ Copied';setTimeout(()=>b.textContent='Copy',2000);});}
 function exportCSV(){const data=filterP(load(),currentPeriod);const rows=data.map(d=>{const dt=new Date(d.ts);return`${dt.toLocaleDateString('en-GB')},${dt.toLocaleTimeString('en-GB')},${d.category},${d.amount.toFixed(2)},${d.method||''}`;});const blob=new Blob(['Date,Time,Category,Amount (£),Method\n'+rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`AQS_iPad_${currentPeriod}_${new Date().toISOString().slice(0,10)}.csv`;a.click();}
 
-// ══ LONG-PRESS TAP ZONE ══
+// ══ LONG-PRESS TAP ZONES ══
 let pressTimer=null;
 const tapZ=document.getElementById('analytics-tap');
 tapZ.addEventListener('touchstart',()=>{pressTimer=setTimeout(openPinModal,1200);},{passive:true});
 tapZ.addEventListener('touchend',()=>clearTimeout(pressTimer),{passive:true});
 tapZ.addEventListener('mousedown',()=>{pressTimer=setTimeout(openPinModal,1200);});
 tapZ.addEventListener('mouseup',()=>clearTimeout(pressTimer));
+
+// Settings access — long-press logo for 3s, then enter PIN to reach config modal
+let cfgPressTimer=null;
+const logoZ=document.getElementById('logo-ring');
+function reqConfigPin(){
+  const p=prompt('Settings PIN');
+  if(p===CFG.pin){openConfig();} else if(p!==null){alert('Incorrect PIN');}
+}
+if(logoZ){
+  logoZ.addEventListener('touchstart',()=>{cfgPressTimer=setTimeout(reqConfigPin,3000);},{passive:true});
+  logoZ.addEventListener('touchend',()=>clearTimeout(cfgPressTimer),{passive:true});
+  logoZ.addEventListener('mousedown',()=>{cfgPressTimer=setTimeout(reqConfigPin,3000);});
+  logoZ.addEventListener('mouseup',()=>clearTimeout(cfgPressTimer));
+}
 
 // ══ CONFIG ══
 function openConfig(){document.getElementById('cfg-pk').value=CFG.pk;document.getElementById('cfg-backend').value=CFG.backend;document.getElementById('cfg-pin').value=CFG.pin;document.getElementById('config-modal').classList.add('open');}
